@@ -300,9 +300,12 @@ the folder instead.
 
 ## Testing
 
-- Always add tests for new behavior, especially when modifying analysis, linting, or
-  type-checking logic. If you add a feature, add a test that verifies it works and a
-  negative test that verifies it doesn't false-trigger.
+- Follow the core guidelines' proportional testing policy. Reuse existing coverage and add
+  tests only when they protect meaningful behavior, a bug regression, or an important
+  uncovered contract. Changes to analysis, linting, or type-checking logic often warrant
+  focused positive and negative cases, but do not add them mechanically to every change.
+- Keep serializer and compiler behavior tests in the tools responsible for that behavior,
+  rather than freezing incidental exported metadata in each consuming game.
 - For TestEZ-style tests, do not wrap everything in a `describe` block with just the file
   name. The file name is already used as the test name, so a wrapping `describe` block is
   redundant.
