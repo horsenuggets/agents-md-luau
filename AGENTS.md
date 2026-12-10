@@ -50,32 +50,6 @@ Always use require-by-string (e.g., `require("@packages/Fusion")`,
 `require("@self/Module")`, `require("./Sibling")`) instead of instance-based requires
 (e.g., `require(script.Parent.Module)`). Require-by-string is superior in every way.
 
-### File Headers
-
-Almost every Luau file should start with this header...
-
-```luau
---[[
-
-FileNameWithoutLuauExtension
-
-Description in a few sentences, wrapping by word at column 90. Lorem ipsum dolor sit amet
-consectetur adipiscing elit. Laboris laboris in aute ea facere pariatur facilis in
-dignissimos molestias.
-
---]]
-```
-
-The name in the header is the full file name with `.luau` removed. For files with
-sub-extensions like `.spec.luau`, `.story.luau`, or `.storybook.luau`, keep the
-sub-extension in the header (e.g., `MyModule.spec`, `PromptInput.story`).
-
-For `init.luau` files (and Rojo variants like `init.server.luau`, `init.client.luau`,
-`init.plugin.luau`), use the parent folder name instead of "init".
-
-The exception is the root-level `init.luau` file in packages, which is just a re-export
-for package consumers and does not need a header.
-
 ### Ordering
 
 - Place constants (e.g., `const THIS_IS_A_CONSTANT`) above the module definition (e.g.,
@@ -118,8 +92,7 @@ for package consumers and does not need a header.
 - `MyClientScript.client.luau` → A client script.
 - `MyLegacyScript.legacy.luau` → A legacy script.
 - `MyPluginScript.plugin.luau` → A plugin script.
-- `init.luau` → An initialization file for a folder (use the parent folder name in the
-  header).
+- `init.luau` → An initialization file for a folder.
 - `MyFunction.func.luau` → A module that returns a function.
 - `MyExecutableScript.exec.luau` → An executable Lune script.
 
@@ -131,21 +104,10 @@ scripts require (e.g., `Scripts/Helpers/`) are ordinary modules without the suff
 
 Executable Lune scripts must have the executable bit set and start with a shebang line
 (`#!/usr/bin/env -S lune run`). Always run them directly (e.g.,
-`./Scripts/RunTests.exec.luau`) instead of using `lune run`. The file header names the
-script with its sub-extension (e.g., `RunTests.exec`).
+`./Scripts/RunTests.exec.luau`) instead of using `lune run`.
 
 ```luau
 #!/usr/bin/env -S lune run
-
---[[
-
-MyExecutableScript.exec
-
-Describes what the script does.
-
-[Usage] ./Scripts/MyExecutableScript.exec.luau
-
---]]
 
 const MyExecutableScript = {}
 
@@ -300,9 +262,12 @@ the folder instead.
 
 ## Testing
 
-- Always add tests for new behavior, especially when modifying analysis, linting, or
-  type-checking logic. If you add a feature, add a test that verifies it works and a
-  negative test that verifies it doesn't false-trigger.
+- Follow the core guidelines' proportional testing policy. Reuse existing coverage and add
+  tests only when they protect meaningful behavior, a bug regression, or an important
+  uncovered contract. Changes to analysis, linting, or type-checking logic often warrant
+  focused positive and negative cases, but do not add them mechanically to every change.
+- Keep serializer and compiler behavior tests in the tools responsible for that behavior,
+  rather than freezing incidental exported metadata in each consuming game.
 - For TestEZ-style tests, do not wrap everything in a `describe` block with just the file
   name. The file name is already used as the test name, so a wrapping `describe` block is
   redundant.
